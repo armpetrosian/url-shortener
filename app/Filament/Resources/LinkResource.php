@@ -33,6 +33,11 @@ class LinkResource extends Resource
                 Forms\Components\TextInput::make('original_url')
                     ->label('Оригинальный URL')
                     ->url()
+                    ->rule('url:http,https')
+                    ->validationMessages([
+                        'url' => 'Допустимы только ссылки, начинающиеся с http:// или https://',
+                    ])
+                    ->placeholder('https://example.com/very/long/path')
                     ->required()
                     ->maxLength(2048)
                     ->columnSpanFull(),
@@ -48,11 +53,14 @@ class LinkResource extends Resource
                     ->formatStateUsing(fn (string $state): string => url($state))
                     ->copyable()
                     ->copyMessage('Скопировано')
+                    ->copyableState(fn (Link $record): string => url($record->short_code))
                     ->url(fn (Link $record): string => url($record->short_code))
-                    ->openUrlInNewTab(),
+                    ->openUrlInNewTab()
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('original_url')
                     ->label('Оригинальный URL')
                     ->limit(50)
+                    ->tooltip(fn (Link $record): string => $record->original_url)
                     ->searchable(),
                 Tables\Columns\TextColumn::make('clicks_count')
                     ->label('Переходов')
@@ -84,9 +92,13 @@ class LinkResource extends Resource
                 TextEntry::make('short_code')
                     ->label('Короткая ссылка')
                     ->formatStateUsing(fn (string $state): string => url($state))
-                    ->copyable(),
+                    ->copyable()
+                    ->copyMessage('Скопировано')
+                    ->copyableState(fn (Link $record): string => url($record->short_code)),
                 TextEntry::make('original_url')
-                    ->label('Оригинальный URL'),
+                    ->label('Оригинальный URL')
+                    ->url(fn (Link $record): string => $record->original_url)
+                    ->openUrlInNewTab(),
                 TextEntry::make('clicks_count')
                     ->label('Всего переходов')
                     ->state(fn (Link $record): int => $record->clicks()->count()),
